@@ -1,0 +1,67 @@
+-- ============================================================================
+-- POR TRÁS DO ALIMENTO — Migração 023: extras de checklist APPCC e
+-- PPHO/PSO (base de conhecimento ampliada — Implementação B, §58)
+-- Arquivo: supabase/migrations/023_checklist_extras_appcc_ppho.sql
+-- Referência: ~/workspace/por-tras-do-alimento-simulacao/base-ampliada/
+--   frente3-local-e-sistema.md §B.5 (checklist_setor com zero extras e
+--   sem caminho no app para criar/confirmar extras) e §(d) P2.1/P2.2;
+--   frente1-pos-qualidade.md §(c.5) (APPCC nos 12 passos do Codex) e
+--   §C.4 (CAC/GL 69-2008).
+--
+-- COMO APLICAR (não aplicada — o acesso ao painel é da Marci):
+--   Supabase Dashboard → SQL Editor → New query → colar este arquivo → Run.
+--   Aplicar DEPOIS da migração 011 (cria public.checklist_setor). Sem
+--   dependência da 021/022 (só ordenação numérica).
+--
+-- (a) POR QUE ESTES DOIS ITENS:
+--   APPCC é exigência de ramo (POA/indústria) e hoje não aparece em
+--   nenhum dos 18 itens base do checklist; PPHO/PSO hoje se diluem no
+--   item genérico 10 (`pops_higienizacao`). Os dois entram como extras
+--   por ramo, não como itens base, porque nem todo cliente precisa
+--   deles (ex.: serviço de alimentação sem APPCC próprio).
+--
+-- (b) NORMA DE BASE E PACS CORRESPONDENTES:
+--   `norma_slug` aponta para a RDC Anvisa nº 275/2002
+--   (`rdc-anvisa-275-2002`, já no monitor pela migração 016) — a
+--   resolução de BPF/POPs que é a base normativa dos programas. O
+--   APPCC, em si, tem como referência atual o Codex Alimentarius
+--   (CXC 1-1969, rev. 2023), após a Portaria MAPA nº 142/2021 revogar
+--   a Portaria nº 46/1998 — o Codex não entra no `monitor` (não é ato
+--   oficial brasileiro; frente 1 §(d4)).
+--   Os PACs correspondentes são os do piloto Balbinotti, com texto
+--   integral local (frente 3 §A.2.1): PAC 05 — PPHO e PAC 07 — PSO.
+--   O vínculo com os PACs é documental (este comentário + o título do
+--   item), não um slug: o `monitor` só guarda normas oficiais.
+--
+-- (c) SEGMENTO:
+--   Segue o padrão da 021: `segmento` é rótulo de exibição na lista
+--   "Extras por ramo" (RevisaoClassificacaoPage) e `checklist_setor`
+--   não tem coluna de município. Aqui o escopo é o ramo — indústria
+--   de alimentos de origem animal — e não um município.
+--
+-- REGRAS:
+--   1. Idempotente, SEM DELETE, SEM UPDATE, SEM ALTER TABLE: todos os
+--      INSERTs usam ON CONFLICT (segmento, checklist_key) DO NOTHING
+--      (constraint checklist_setor_segmento_key_unique, migração 011).
+--      Reaplicar não duplica nem altera nada.
+--   2. Os 2 entram como 'a_conferir' (CONTRATO §3 regra 1 e §7):
+--      extra por ramo só vira 'confirmado' quando a Marci confirmar na
+--      tela (botão "Confirmar" na RevisaoClassificacaoPage, Rodada 8) —
+--      e só pode ser criado pela RT no app (createChecklistSetor).
+--   3. Os rótulos de exibição vivem em
+--      app/src/utils/catDocs.ts (ROTULO_CHECKLIST_SETOR_EXTRA).
+-- ============================================================================
+
+insert into public.checklist_setor (segmento, checklist_key, norma_slug, status) values
+  ('Indústria de alimentos (POA)', 'plano_appcc', 'rdc-anvisa-275-2002', 'a_conferir'),
+  ('Indústria de alimentos (POA)', 'ppho_pso',    'rdc-anvisa-275-2002', 'a_conferir')
+on conflict (segmento, checklist_key) do nothing;
+
+-- Origem dos itens:
+--   plano_appcc — Plano APPCC (12 passos do Codex CXC 1-1969; base
+--     normativa RDC Anvisa 275/2002; referência Codex CAC/GL 69-2008
+--     para validação). Frente 1 §(c.5); frente 3 §(d) P2.1.
+--   ppho_pso — PPHO/PSO (Procedimentos Padrão de Higiene Operacional /
+--     Procedimento Sanitário Operacional); corresponde aos PACs 05
+--     (PPHO) e 07 (PSO) do piloto Balbinotti (frente 3 §A.2.1).
+--     Frente 3 §(d) P2.2.

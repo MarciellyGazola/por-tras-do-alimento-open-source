@@ -1,0 +1,32 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+
+# scratch do npm ci nas worktrees (TMPDIR local, não vai para o git)
+.tmp-npm/
+__pycache__/
+
+# §83: segredo nunca entra no git
+.env*
+!.env.example
+*.pem
+*.key
+credentials*.json
+id_rsa*
+.aistudio/
+
+# Bloco 0: backup (mesmo criptografado), dump e chave nunca no git/ZIP
+*.json.enc
+*backup*.json
+*.dump
+*.p12
+*.pfx
+*.keystore
+.envrc
+id_ed25519*

@@ -1,0 +1,142 @@
+# Verificação diária de normas — Por Trás do Alimento
+#
+# CONTRATO (v1.5) §3 regra 9 e portão (c); DECISOES-ONDA2.md §29 (Q9);
+# PLANO-ONDA3.md §5; docs/VERIFICACAO-DIARIA-DEPLOY.md (Q9 — proposta
+# fechada na onda §81: usuário técnico de automação, RLS restrita).
+#
+# Estado (11/12/2026): schedule diário ATIVO. O passo REAL só roda se os
+# 4 secrets estiverem presentes (SUPABASE_URL, SUPABASE_ANON_KEY,
+# AUTOMACAO_EMAIL, AUTOMACAO_SENHA — passo único da Marci, ver doc).
+# Sem secrets, roda --fixtures e avisa VISIVELMENTE no summary +
+# ::warning:: — nunca silencioso, nunca finge que verificou.
+# HEALTHCHECKS_URL é opcional (dead-man's switch de 26h).
+# NUNCA service_role neste workflow.
+
+name: Verificação diária de normas
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Todos os dias, ~06:00 UTC (03:00 em America/Sao_Paulo).
+    - cron: '0 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verificacao-diaria
+  cancel-in-progress: false
+
+jobs:
+  verificacao-diaria:
+    name: Verificação diária de normas
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # §83: secrets NÃO no env do job (npm ci/install scripts não veem).
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Instalar dependências
+        working-directory: app
+        run: npm ci
+
+      - name: Conferir secrets do modo real
+        id: config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          AUTOMACAO_EMAIL: ${{ secrets.AUTOMACAO_EMAIL }}
+          AUTOMACAO_SENHA: ${{ secrets.AUTOMACAO_SENHA }}
+        run: |
+          faltando=""
+          for nome in SUPABASE_URL SUPABASE_ANON_KEY AUTOMACAO_EMAIL AUTOMACAO_SENHA; do
+            if [ -z "${!nome}" ]; then faltando="$faltando $nome"; fi
+          done
+          if [ -z "$faltando" ]; then
+            echo "real=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "## Verificação diária — MODO REAL"
+              echo ""
+              echo "Secrets presentes: consultando as fontes oficiais de \`monitor\`."
+              echo "Detecção nunca auto-aplica: mudança/falha/sem fonte vão para a fila a conferir da RT."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "real=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Verificação diária rodou em MODO FIXTURES — a verificação REAL de legislação NÃO aconteceu. Secrets faltando:$faltando (ver docs/VERIFICACAO-DIARIA-DEPLOY.md, Q9)."
+            {
+              echo "## ⚠️ Verificação diária — MODO FIXTURES (verificação real NÃO rodou)"
+              echo ""
+              echo "Faltam os secrets:$faltando"
+              echo ""
+              echo "Enquanto o passo único da Marci (Q9) não for feito, este job só"
+              echo "exercita páginas falsas locais e **não detecta mudança real nenhuma**."
+              echo "Passo a passo: \`docs/VERIFICACAO-DIARIA-DEPLOY.md\`."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Rodar verificação diária (REAL — fontes oficiais)
+        if: steps.config.outputs.real == 'true'
+        working-directory: app
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          AUTOMACAO_EMAIL: ${{ secrets.AUTOMACAO_EMAIL }}
+          AUTOMACAO_SENHA: ${{ secrets.AUTOMACAO_SENHA }}
+          HEALTHCHECKS_URL: ${{ secrets.HEALTHCHECKS_URL }}
+        # Sem `|| true`: fonte que falhou / escrita que falhou derruba o
+        # workflow (exit 1) e alimenta o alerta — nunca OK em silêncio.
+        run: npx tsx ../scripts/verificacao-diaria/run.ts --real --saida relatorio-verificacao-diaria.json
+
+      - name: Rodar verificação diária (fixtures — aguardando secrets)
+        if: steps.config.outputs.real != 'true'
+        working-directory: app
+        # O fixture padrão inclui de propósito uma fonte 404, então o job
+        # sai com código 1 (jobOk false) — esperado em fixtures, não é
+        # falha do workflow. O aviso visível está no passo anterior.
+        run: npm run verificacao:diaria -- --saida relatorio-verificacao-diaria.json || true
+
+      - name: Resumo e fila a conferir no summary
+        if: always()
+        working-directory: app
+        run: |
+          if [ -f relatorio-verificacao-diaria.json ]; then
+            {
+              echo ""
+              echo "### Resumo"
+              echo ""
+              jq -r '"- Modo: \(.modo)\n- Executado em: \(.executadoEm)\n- Fontes: \(.resumo.total) (\(.resumo.semMudanca) sem mudança, \(.resumo.mudanca) mudança, \(.resumo.falha) falha, \(.resumo.semFonte) sem fonte)\n- Job OK: \(.jobOk)"' relatorio-verificacao-diaria.json
+              echo ""
+              echo "### Fila a conferir pela RT"
+              echo ""
+              if [ "$(jq '.filaAConferir | length' relatorio-verificacao-diaria.json)" = "0" ]; then
+                echo "Vazia — nenhuma mudança, falha ou fonte sem URL."
+              else
+                jq -r '.filaAConferir[] | "- **[\(.resultado)]** \(.norma) — \(.detalhe) — fonte: \(.fonte // "sem fonte cadastrada") (\(.data))"' relatorio-verificacao-diaria.json
+              fi
+              if [ "$(jq '.errosEscrita | length' relatorio-verificacao-diaria.json)" != "0" ]; then
+                echo ""
+                echo "### ⚠️ Erros de escrita"
+                echo ""
+                jq -r '.errosEscrita[] | "- \(.)"' relatorio-verificacao-diaria.json
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Relatório da verificação diária não foi gerado."
+            echo "⚠️ Relatório não gerado — ver log do job." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Subir relatório como artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-verificacao-diaria
+          path: app/relatorio-verificacao-diaria.json
+          retention-days: 30

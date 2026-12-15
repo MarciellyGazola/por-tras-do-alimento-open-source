@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false,
+    "module": "ESNext",
+    "types": ["vite/client"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "allowJs": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": [
+        "./*"
+      ]
+    },
+    "allowImportingTsExtensions": true,
+    "noEmit": true
+  },
+  // Verificação diária (CONTRATO §3 regra 9; DECISOES-ONDA2 §29 Q9): o job
+  // vive em ../scripts/verificacao-diaria e deve compilar junto com o app
+  // (npx tsc --noEmit a partir de app/).
+  "include": ["src", "../scripts/verificacao-diaria", "../scripts/seguranca"],
+  "exclude": ["dist"]
+}

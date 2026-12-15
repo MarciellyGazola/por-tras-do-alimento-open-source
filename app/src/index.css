@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Liberation Serif";
+  src: url("/fonts/LiberationSerif-BoldItalic.ttf") format("truetype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@theme {
+  --color-rose-gold: #B07A63;
+  --color-rose-claro: #CDA08C;
+  --color-rose-champagne: #E8D5CC;
+  --color-verde-floresta: #1B3A2E;
+  --color-verde-medio: #2F5240;
+  --color-verde-suave: #4A7A60;
+  --color-marfim: #FAF7F1;
+  --color-creme: #EFE4D6;
+  --color-cinza-quente: #8C7B6E;
+  --color-preto-suave: #1A1A18;
+  --color-vermelho-suave: #A63D3D;
+  --color-vermelho-fundo: #F7E8E6;
+
+  --font-serif-editorial: "Liberation Serif", Georgia, serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-serif-editorial);
+    background-color: #FAF7F1;
+    color: #1A1A18;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    background-color: #FAF7F1;
+    color: #1A1A18;
+    min-height: 100vh;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid #B07A63;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Onda §69 — impressão do portfólio: só o documento sai no papel/PDF,
+   sem a interface do sistema. Custo zero: PDF pelo próprio navegador.
+   §104: antes era `visibility: hidden` no resto — o layout escondido
+   continuava ocupando altura e gerava páginas em branco depois do
+   documento. Agora, quando um documento imprimível está na tela, os
+   irmãos de cada ancestral dele saem com `display: none` (via :has),
+   então só o documento pagina. Sem documento imprimível na tela
+   (ex.: etiqueta QR), nada muda. */
+@media print {
+  /* Ancestrais do documento: sem altura/overflow de tela (modal etc.)
+     cortando ou empurrando o documento para outra página. */
+  *:has(> #portfolio-documento),
+  *:has(> #formulario-impressao),
+  *:has(> #auditoria-relatorio),
+  *:has(> #proposta-comercial),
+  *:has(> #primeira-visita-relatorio),
+  *:has(#portfolio-documento),
+  *:has(#formulario-impressao),
+  *:has(#auditoria-relatorio),
+  *:has(#proposta-comercial),
+  *:has(#primeira-visita-relatorio) {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  /* Esconde tudo que não é o documento nem ancestral dele. */
+  *:has(#portfolio-documento) > *:not(:has(#portfolio-documento)):not(#portfolio-documento),
+  *:has(#formulario-impressao) > *:not(:has(#formulario-impressao)):not(#formulario-impressao),
+  *:has(#auditoria-relatorio) > *:not(:has(#auditoria-relatorio)):not(#auditoria-relatorio),
+  *:has(#proposta-comercial) > *:not(:has(#proposta-comercial)):not(#proposta-comercial),
+  *:has(#primeira-visita-relatorio) > *:not(:has(#primeira-visita-relatorio)):not(#primeira-visita-relatorio) {
+    display: none !important;
+  }
+  #formulario-impressao {
+    width: 100%;
+    font-size: 11px;
+  }
+  #formulario-impressao table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  #formulario-impressao th,
+  #formulario-impressao td {
+    border: 1px solid #999;
+    padding: 3px 5px;
+    text-align: left;
+  }
+  #portfolio-documento,
+  #auditoria-relatorio,
+  #proposta-comercial,
+  #primeira-visita-relatorio {
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  @page {
+    margin: 14mm;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "por-tras-do-alimento",
+  "private": true,
+  "version": "1.0.0-fase0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "clean": "rm -rf dist server.js",
+    "dev": "vite --port=3000 --host=0.0.0.0",
+    "lint": "tsc --noEmit",
+    "preview": "vite preview",
+    "test": "tsx --test src/services/domainLogic.test.ts src/services/exigenciasLogic.test.ts src/services/financeiroLogic.test.ts src/services/docxLogic.test.ts src/utils/visitaPdf.test.ts src/services/artLogic.test.ts src/services/precificacaoLogic.test.ts src/services/legislacaoLogic.test.ts src/services/fichaTecnicaLogic.test.ts src/services/custoProdutoLogic.test.ts src/services/resumoFicha.test.ts src/services/rotulagemLogic.test.ts src/services/classificacaoLogic.test.ts src/services/classificacaoUpload.test.ts src/services/demoData.test.ts src/services/treinamentosLogic.test.ts src/services/conteudoTreinamentos.test.ts src/services/planilhaLogic.test.ts src/services/interacaoPlanilhas.test.ts src/utils/xlsxGenerator.test.ts src/services/simAnonimizacao.test.ts src/services/simMinutaLogic.test.ts src/services/integracaoAbas.test.ts src/services/visualizadorDocumento.test.ts src/utils/imageCompression.test.ts src/utils/pluralizar.test.ts src/utils/rotuloConfianca.test.ts src/utils/catDocs.test.ts src/services/checklistSetor.test.ts src/services/indicadoresQualidade.test.ts src/services/modeloLogic.test.ts src/services/agendaLogic.test.ts src/services/listasLogic.test.ts ../scripts/verificacao-diaria/verificacaoDiaria.test.ts src/services/conceitosRnc.test.ts src/services/similaridadeRnc.test.ts src/components/rncSmoke.test.ts src/services/produtosPadrao.test.ts src/components/catalogoSmoke.test.ts src/utils/visitaNc.test.ts src/services/inicioAlertasLogic.test.ts src/services/assistenteLogic.test.ts src/services/anexeLogic.test.ts src/components/assistenteSmoke.test.ts src/services/anexePipeline.test.ts src/services/perigos.test.ts src/services/modelosRt.test.ts src/services/fluxogramaLogic.test.ts src/services/portfolioLogic.test.ts src/services/auditoria74.test.ts src/services/checklistSegmento.test.ts src/services/operacaoLogic.test.ts src/services/financeiroRecorrente.test.ts src/services/paginacao.test.ts src/services/registrosLogic.test.ts src/services/auditoriasLogic.test.ts src/services/dossieLogic.test.ts src/services/escoposNormativos.test.ts src/services/avisosLgpd.test.ts src/services/backupRestore.test.ts src/services/propostaLogic.test.ts src/services/alertaClienteLogic.test.ts src/services/primeiraVisitaLogic.test.ts src/services/minhaSemanaLogic.test.ts src/services/navLogic.test.ts src/services/casosAnonimizadosLogic.test.ts src/services/backupCriptoLogic.test.ts src/services/simuladorPublicoLogic.test.ts src/services/qrEquipamentoLogic.test.ts src/components/landingQrSmoke.test.ts src/services/vigilanciaLogic.test.ts src/services/cadeiaDocumentalLogic.test.ts src/components/vigilanciaSmoke.test.ts src/services/segurancaLogic.test.ts src/services/rotuloGuiadoLogic.test.ts src/services/checkpoint84.test.ts src/services/triggerAutomacao86.test.ts src/services/filaPos87Logic.test.ts src/services/appccLogic.test.ts src/services/catalogoNivel3Logic.test.ts src/services/kpisGfsi92.test.ts src/services/prontidaoLogic.test.ts src/services/alertaRotaLogic.test.ts src/services/emissaoLogic.test.ts src/services/filaOfflineLogic.test.ts src/services/quarentenaFilaLogic.test.ts src/services/monitor103.test.ts ../scripts/seguranca/seguranca100.test.ts src/services/planoAcaoPacote.test.ts src/components/planoPacoteSmoke.test.ts src/services/pacLogic.test.ts src/services/comparativoVisitaLogic.test.ts src/services/nc5w2hAssinaturaLogic.test.ts src/services/logLeituraLogic.test.ts src/services/radarCarteiraLogic.test.ts ../scripts/seguranca/bloco0.test.ts src/services/operacaoSegurancaLogic.test.ts src/components/operacaoSegurancaSmoke.test.ts ../scripts/seguranca/restoreTestado.test.ts ../scripts/seguranca/antiSegredo.test.ts",
+    "verificacao:diaria": "tsx ../scripts/verificacao-diaria/run.ts --fixtures",
+    "restore:testado": "tsx ../scripts/seguranca/restoreTestado.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "docx": "^9.16.2",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^0.546.0",
+    "mammoth": "^1.13.1",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "vite": "^8.3.0",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2"
+  }
+}
