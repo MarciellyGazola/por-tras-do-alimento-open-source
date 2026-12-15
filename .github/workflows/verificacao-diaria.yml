@@ -35,7 +35,7 @@ jobs:
     # §83: secrets NÃO no env do job (npm ci/install scripts não veem).
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
