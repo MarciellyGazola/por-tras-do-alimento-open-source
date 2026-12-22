@@ -14,7 +14,7 @@
     "restore:testado": "tsx ../scripts/seguranca/restoreTestado.ts"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.2",
+    "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^6.1.1",
     "docx": "^9.16.2",
